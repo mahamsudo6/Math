@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduMath Pro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f0f1a; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .app { width: 100%; max-width: 420px; background: #181828; border-radius: 24px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+  .title { font-size: 18px; font-weight: bold; color: #7c5cff; margin-bottom: 10px; text-align: center; }
+  .display { background: #10101c; border-radius: 16px; padding: 16px; text-align: left; margin-bottom: 12px; min-height: 100px; display: flex; flex-direction: column; justify-content: space-between; }
+  .expr { font-size: 16px; color: #888; direction: ltr; word-break: break-all; min-height: 22px; }
+  .result { font-size: 34px; font-weight: bold; color: #FFD700; direction: ltr; word-break: break-all; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .btn { background: #252540; border: none; color: #fff; font-size: 20px; padding: 16px 0; border-radius: 14px; cursor: pointer; transition: 0.1s; }
+  .btn:active { transform: scale(0.95); background: #35355a; }
+  .btn.func { background: #2e2e50; color: #b8a9ff; font-size: 16px; }
+  .btn.op { background: #3b2f6b; color: #fff; font-weight: bold; }
+  .btn.eq { background: #7c5cff; color: white; font-weight: bold; }
+  .btn.danger { background: #5a2a3a; color: #ff9eb5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="title">🧮 EduMath Pro</div>
+  <div class="display">
+    <div class="expr" id="expr"></div>
+    <div class="result" id="result">0</div>
+  </div>
+  <div class="grid">
+    <button class="btn danger" onclick="clearAll()">C</button>
+    <button class="btn danger" onclick="backspace()">⌫</button>
+    <button class="btn func" onclick="addFunc('√(')">√</button>
+    <button class="btn op" onclick="addFunc('÷')">÷</button>
+
+    <button class="btn" onclick="addNum('7')">7</button>
+    <button class="btn" onclick="addNum('8')">8</button>
+    <button class="btn" onclick="addNum('9')">9</button>
+    <button class="btn op" onclick="addFunc('×')">×</button>
+
+    <button class="btn" onclick="addNum('4')">4</button>
+    <button class="btn" onclick="addNum('5')">5</button>
+    <button class="btn" onclick="addNum('6')">6</button>
+    <button class="btn op" onclick="addFunc('-')">−</button>
+
+    <button class="btn" onclick="addNum('1')">1</button>
+    <button class="btn" onclick="addNum('2')">2</button>
+    <button class="btn" onclick="addNum('3')">3</button>
+    <button class="btn op" onclick="addFunc('+')">+</button>
+
+    <button class="btn func" onclick="addFunc('%')">%</button>
+    <button class="btn" onclick="addNum('0')">0</button>
+    <button class="btn" onclick="addNum('.')">.</button>
+    <button class="btn eq" onclick="calculate()">=</button>
+  </div>
+</div>
+<script>
+let currentInput = '';
+function addNum(n) { currentInput += n; update(); }
+function addFunc(f) { currentInput += f; update(); }
+function update() { document.getElementById('expr').innerText = currentInput; }
+function clearAll() { currentInput = ''; update(); document.getElementById('result').innerText = '0'; }
+function backspace() { currentInput = currentInput.slice(0, -1); update(); }
+function calculate() {
+  if (!currentInput) return;
+  try {
+    let exp = currentInput
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/−/g, '-')
+      .replace(/√\(/g, 'Math.sqrt(')
+      .replace(/%/g, '/100');
+    let res = eval(exp);
+    if (typeof res !== 'number' || isNaN(res) || !isFinite(res)) throw new Error();
+    document.getElementById('result').innerText = Number(res.toFixed(8)).toString();
+  } catch (e) {
+    document.getElementById('result').innerText = 'خطأ';
+  }
+}
+</script>
+</body>
+</html>
